@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>samnicastillo</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.0/animate.min.css">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.1/css/all.css">
+  <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+  <script src="https://unpkg.com/magic-grid/dist/magic-grid.min.js"></script>
+
+  <link rel="stylesheet" href="index.css">
+  <link rel="icon" href="https://avatars.githubusercontent.com/u/177896787?v=4" type="image/png">
+</head>
+
+<body>
+
+  <div id="loading">
+    <div id="spinner"></div>
+  </div>
+
+  <div id="profile">
+
+    <div id="profile_img"></div>
+
+    <div id="name_block">
+      <div id="realname">Samantha Nicole Castillo</div>
+      <div id="handle">
+        <a href="https://github.com/samnicastillo" target="_blank">@samnicastillo</a>
+      </div>
+      <div id="userbio">Studying in University of Canterbury</div>
+    </div>
+
+    <div id="social_bar">
+      <a href="mailto:samantha.n.p.castillo@gmail.com" target="_blank"><i class="fas fa-envelope"></i></a>
+      <a href="https://www.linkedin.com/in/samnicastillo" target="_blank"><i class="fab fa-linkedin"></i></a>
+      <a href="https://instagram.com/samnicastillo" target="_blank"><i class="fab fa-instagram"></i></a>
+      <a href="https://github.com/samnicastillo" target="_blank"><i class="fab fa-github"></i></a>
+      <a href="https://butterbuttress.itch.io" target="_blank"><i class="fas fa-gamepad"></i></a>
+      <a href="https://www.artstation.com/samnicastillo" target="_blank"><i class="fas fa-palette"></i></a>
+    </div>
+
+    <div id="secondary_info">
+      <a id="cv_link" href="CV_SamanthaCastillo.pdf" download>
+        <i class="fas fa-file-download"></i> Download CV
+      </a>
+      <span><i class="fas fa-map-marker-alt"></i> Christchurch, New Zealand</span>
+      <span><i class="fas fa-user-tie"></i> Available for hire</span>
+    </div>
+
+  </div>
+
+  <div id="display">
+
+    <div id="projects">
+      <h1>Projects.</h1>
+      <div id="projects_section" class="projects"></div>
+    </div>
+
+    <div id="work">
+      <h1>Work.</h1>
+      <div id="work_section" class="projects"></div>
+    </div>
+
+    <div id="forks" style="display:none;">
+      <h1>Forks.</h1>
+      <div class="projects" id="forks_section"></div>
+    </div>
+
+    <div id="blog_section">
+      <h1>Blog.</h1>
+      <div id="blogs"></div>
+    </div>
+
+    <div id="footer">
+      <a href="https://github.com/imfunniee" target="_blank">made on earth by a human</a>
+    </div>
+
+  </div>
+
+  <script>
+    setTimeout(function () {
+      document.getElementById("loading").classList.add("animated", "fadeOut");
+      setTimeout(function () {
+        document.getElementById("loading").style.display = "none";
+      }, 800);
+    }, 1500);
+
+    $.getJSON("blog.json", function (blog) {
+      blog = blog || [];
+      if (blog.length == 0) {
+        return (document.getElementById("blog_section").style.display = "none");
+      }
+      for (var i = 0; i < blog.length; i++) {
+        $("#blogs").append(`
+          <a href="./blog/${blog[i].url_title}/" target="_blank">
+            <section>
+              <img src="./blog/${blog[i].url_title}/${blog[i].top_image}">
+              <div class="blog_container">
+                <div class="section_title">${blog[i].title}</div>
+                <div class="about_section">${blog[i].sub_title}</div>
+              </div>
+            </section>
+          </a>
+        `);
+      }
+    }).fail(function () {
+      return (document.getElementById("blog_section").style.display = "none");
+    });
+  </script>
+
+  <script>
+    const magicCustomProjectsGrid = new MagicGrid({
+      container: "#projects_section",
+      animate: false,
+      gutter: 30,
+      static: true,
+      useMin: false,
+      maxColumns: 2,
+      useTransform: true
+    });
+
+    const magicWorkGrid = new MagicGrid({
+      container: "#work_section",
+      animate: false,
+      gutter: 30,
+      static: true,
+      useMin: false,
+      maxColumns: 2,
+      useTransform: true
+    });
+
+    const magicForksGrid = new MagicGrid({
+      container: "#forks_section",
+      animate: false,
+      gutter: 30,
+      static: true,
+      useMin: false,
+      maxColumns: 2,
+      useTransform: true
+    });
+
+    $("document").ready(() => {
+      magicForksGrid.listen();
+      magicCustomProjectsGrid.listen();
+      magicWorkGrid.listen();
+
+      setTimeout(() => {
+        magicCustomProjectsGrid.positionItems();
+      }, 100);
+    });
+  </script>
+
+  <script>
+    async function loadProjects() {
+      try {
+        const response = await fetch("projects.json");
+        const projects = await response.json();
+
+        if (!Array.isArray(projects) || projects.length === 0) {
+          $("#projects_section").html("<p>No projects found.</p>");
+          return;
+        }
+
+        projects.forEach(p => {
+          $("#projects_section").append(`
+            <a href="${p.url}" target="_blank">
+              <section>
+                <div class="section_title">${p.title}</div>
+                <div class="about_section">${p.description}</div>
+                <div class="bottom_section">
+                  <span><i class="fas fa-code"></i> ${p.tech}</span>
+                  <span><i class="fas fa-play"></i> ${p.action}</span>
+                </div>
+              </section>
+            </a>
+          `);
+        });
+
+        setTimeout(() => {
+          magicCustomProjectsGrid.positionItems();
+        }, 100);
+
+      } catch (err) {
+        $("#projects_section").html("<p>Failed to load projects.</p>");
+        console.error("Failed to load projects:", err);
+      }
+    }
+
+    loadProjects();
+  </script>
+
+  <script>
+    async function loadRepos() {
+      const username = "samnicastillo";
+
+      const ownedURL = `https://api.github.com/users/${username}/repos`;
+      const starredURL = `https://api.github.com/users/${username}/starred`;
+
+      try {
+        const ownedResponse = await fetch(ownedURL);
+        const ownedRepos = await ownedResponse.json();
+
+        const starredResponse = await fetch(starredURL);
+        const starredRepos = await starredResponse.json();
+
+        const merged = [...ownedRepos, ...starredRepos].filter(
+          (repo, index, self) =>
+            index === self.findIndex(r => r.id === repo.id)
+        );
+
+        const filtered = merged.filter(r =>
+          !r.fork && r.description
+        );
+
+        if (filtered.length === 0) {
+          $("#work_section").html("<p>No public repositories found.</p>");
+          return;
+        }
+
+        filtered.sort((a, b) =>
+          new Date(b.updated_at) - new Date(a.updated_at)
+        );
+
+        filtered.forEach(repo => {
+          $("#work_section").append(`
+            <a href="${repo.html_url}" target="_blank">
+              <section>
+                <div class="section_title">${repo.name}</div>
+                <div class="about_section">${repo.description}</div>
+                <div class="bottom_section">
+                  <span><i class="fas fa-code"></i> ${repo.language || "N/A"}</span>
+                  <span><i class="fas fa-star"></i> ${repo.stargazers_count}</span>
+                  <span><i class="fas fa-code-branch"></i> ${repo.forks_count}</span>
+                </div>
+              </section>
+            </a>
+          `);
+        });
+
+        setTimeout(() => {
+          magicWorkGrid.positionItems();
+        }, 100);
+
+      } catch (err) {
+        console.error("Failed to load repositories:", err);
+        $("#work_section").html("<p>Failed to load repositories.</p>");
+      }
+    }
+
+    loadRepos();
+  </script>
+
+  <script>
+    async function loadGitHubProfile() {
+      const username = "samnicastillo";
+      const url = `https://api.github.com/users/${username}`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.bio) {
+          const bio = document.getElementById("userbio");
+          bio.textContent = data.bio;
+          bio.style.display = "block";
+        }
+
+        if (data.avatar_url) {
+          document.getElementById("profile_img").style.backgroundImage =
+            `url(${data.avatar_url})`;
+        }
+
+      } catch (err) {
+        console.error("Failed to load GitHub profile:", err);
+      }
+    }
+
+    loadGitHubProfile();
+  </script>
+
+</body>
+</html>
